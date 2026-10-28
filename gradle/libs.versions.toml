@@ -6,14 +6,12 @@ billing-ktx = "9.1.0"
 compose-bom = "2026.08.00"
 constraintlayout = "2.2.1"
 espresso-core = "3.7.0"
-firebase-analytics = "23.2.0"
 core-ktx = "1.19.0"
 core-testing = "1.1.1"
 custom-qr-generator = "1.6.2"
 desugar_jdk_libs = "2.1.5"
 detekt = "2.0.0-alpha.4"
 diffplug-spotless = "8.8.0"
-firebase-bom = "34.16.0"
 activity-compose = "1.10.1"
 fragment = "1.8.9"
 glide = "5.0.9"
@@ -21,9 +19,6 @@ google-api-client = "2.9.0"
 google-api-services-androidpublisher = "v3-rev20260706-2.0.0"
 google-auth-library-oauth2-http = "1.49.0"
 google-devtools-ksp = "2.3.10"
-firebase-crashlytics = "20.1.0"
-google-firebase-crashlytics-plugin = "3.0.7"
-google-gms-google-services = "4.5.0"
 gradle = "9.2.1"
 hilt = "2.60.1"
 junit = "4.13.2"
@@ -93,9 +88,6 @@ converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "co
 core-testing = { group = "android.arch.core", name = "core-testing", version.ref = "core-testing" }
 custom-qr-generator = { group = "com.github.alexzhirkevich", name = "custom-qr-generator", version.ref = "custom-qr-generator" }
 desugar_jdk_libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
-firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics", version.ref = "firebase-analytics" }
-firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics", version.ref = "firebase-crashlytics" }
-firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
 google-api-client = { group = "com.google.api-client", name = "google-api-client", version.ref = "google-api-client" }
 google-api-services-androidpublisher = { group = "com.google.apis", name = "google-api-services-androidpublisher", version.ref = "google-api-services-androidpublisher" }
@@ -137,8 +129,6 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 diffplug-spotless = { id = "com.diffplug.spotless", version.ref = "diffplug-spotless" }
 google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "google-devtools-ksp" }
-google-firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "google-firebase-crashlytics-plugin" }
-google-gms-google-services = { id = "com.google.gms.google-services", version.ref = "google-gms-google-services" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 navigation-safeargs-kotlin = { id = "androidx.navigation.safeargs.kotlin", version.ref = "navigation-safeargs-kotlin" }

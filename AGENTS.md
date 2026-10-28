@@ -23,9 +23,6 @@ Build and test:
 ./gradlew assembleDebug test detekt
 ```
 
-- Local builds need `app/src/main/res/values/strings-other.xml` (copy
-  `app/strings_other.xml.example`) and `app/google-services.json` (copy
-  `app/google-services.example`). Both are gitignored.
 - **Windows:** KSP's incremental mode fails with "this and base files have different roots" when
   the Gradle cache and the project are on different drives, so `gradle.properties` sets
   `ksp.incremental=false`. Keep it unless KSP fixes the bug.
