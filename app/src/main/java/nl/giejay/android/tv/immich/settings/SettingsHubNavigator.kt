@@ -19,7 +19,7 @@ class SettingsHubNavigator(
 ) {
     fun launch(category: SettingsCategory) {
         when (category) {
-            SettingsCategory.SERVER -> navController.navigate(HomeFragmentDirections.actionGlobalSignInFragment())
+            SettingsCategory.SERVER -> navController.navigate(HomeFragmentDirections.actionGlobalProfilesFragment())
             SettingsCategory.OVERLAY -> navController.navigate(
                 HomeFragmentDirections.actionGlobalOverlayEditor(),
             )

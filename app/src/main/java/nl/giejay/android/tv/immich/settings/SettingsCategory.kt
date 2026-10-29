@@ -27,7 +27,7 @@ enum class SettingsCategory(
     @DrawableRes val iconRes: Int,
     val content: SettingsContent,
 ) {
-    SERVER(R.string.settings_category_server, R.drawable.ic_bento_server, SettingsContent.Launch),
+    SERVER(R.string.profiles_settings, R.drawable.ic_bento_server, SettingsContent.Launch),
     APPEARANCE(R.string.settings_category_appearance, R.drawable.ic_bento_home, SettingsContent.Appearance),
     VIEW(R.string.settings_category_view, R.drawable.ic_bento_view, SettingsContent.Prefs(ViewPrefScreen)),
     OVERLAY(R.string.settings_category_overlay, R.drawable.ic_bento_overlay, SettingsContent.Launch),

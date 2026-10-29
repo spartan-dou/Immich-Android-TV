@@ -34,6 +34,10 @@
         app:destination="@id/overlayEditorFragment" />
 
     <action
+        android:id="@+id/action_global_profilesFragment"
+        app:destination="@id/profilesFragment" />
+
+    <action
         android:id="@+id/action_global_album_fragment"
         app:destination="@id/albumFragment" />
 
@@ -178,6 +182,15 @@
         android:id="@+id/authByLocalPhoneFragment"
         android:name="nl.giejay.android.tv.immich.auth.AuthByLocalPhoneFragment"
         android:label="Authentication"></fragment>
+
+    <fragment
+        android:id="@+id/profilesFragment"
+        android:name="nl.giejay.android.tv.immich.auth.ProfilesFragment"
+        android:label="Profiles">
+        <action
+            android:id="@+id/action_profiles_to_auth"
+            app:destination="@id/authFragment" />
+    </fragment>
 
     <!--    <fragment-->
     <!--        android:id="@+id/playbackErrorFragment"-->
