@@ -98,6 +98,7 @@ data object ViewGeneralPrefScreen : PrefScreen(
             children = listOf(
                 LOAD_BACKGROUND_IMAGE,
                 IMAGE_CACHE_SIZE_MB,
+                CHECK_FOR_UPDATES,
             ),
         ),
     ),

@@ -80,6 +80,19 @@ data object IMAGE_CACHE_SIZE_MB : IntListPref(
     valuesResourceId = R.array.image_cache_size_values,
 )
 
+data object CHECK_FOR_UPDATES : BooleanPref(
+    defaultValue = true,
+    titleRes = R.string.check_for_updates,
+    summaryRes = R.string.check_for_updates_desc,
+)
+
+/** Tag of the release the user chose to skip. Not shown in the settings. */
+data object SKIPPED_UPDATE : StringPref(
+    defaultValue = "",
+    titleRes = R.string.update_skip,
+    summaryRes = R.string.update_skip,
+)
+
 data object HIDDEN_HOME_ITEMS : StringSetPref(defaultValue = emptySet())
 
 data object USER_ID : ActionPref(

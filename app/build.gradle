@@ -20,6 +20,9 @@ android {
         versionCode 159
         versionName "8.1.0"
 
+        // Set by the nightly build: tells a release apart from the next one in the update check
+        buildConfigField "String", "RELEASE_TAG", "\"${System.getenv("RELEASE_TAG") ?: ""}\""
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testOptions.unitTests.includeAndroidResources = true
     }

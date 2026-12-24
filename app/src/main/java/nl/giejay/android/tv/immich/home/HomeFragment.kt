@@ -47,6 +47,8 @@ import nl.giejay.android.tv.immich.timeline.launchTimelineMemorySlider
 import nl.giejay.android.tv.immich.ui.theme.HomeAction
 import nl.giejay.android.tv.immich.ui.theme.ImmichTvTheme
 import nl.giejay.android.tv.immich.ui.theme.ThemeRegistry
+import nl.giejay.android.tv.immich.update.UpdateRoute
+import nl.giejay.android.tv.immich.update.UpdateViewModel
 import nl.giejay.mediaslider.viewmodel.MediaSliderViewModel
 import javax.inject.Inject
 
@@ -77,6 +79,7 @@ class HomeFragment : Fragment() {
     private val timelineViewModel: TimelineViewModel by viewModels()
     private val searchViewModel: PhotoSearchViewModel by viewModels()
     private val sliderViewModel: MediaSliderViewModel by activityViewModels()
+    private val updateViewModel: UpdateViewModel by activityViewModels()
 
     private val sliderLauncher by lazy(LazyThreadSafetyMode.NONE) {
         HomeSliderLauncher(sliderViewModel, appPreferences)
@@ -111,6 +114,7 @@ class HomeFragment : Fragment() {
                     onRetry = viewModel::refresh,
                     sectionContent = { sectionId -> SectionContent(sectionId) },
                 )
+                UpdateRoute(updateViewModel)
             }
         }
     }

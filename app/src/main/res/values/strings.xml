@@ -672,4 +672,15 @@
     <string name="show_dates_desc">Master switch: when off, no date is shown anywhere (viewer, screensaver, albums), whatever the other date settings.</string>
     <string name="show_location">Show location</string>
     <string name="show_location_desc">Master switch: when off, the city and country of photos are hidden everywhere (viewer, screensaver), whatever the other settings.</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="check_for_updates_desc">Look for a new version on GitHub when the app opens and offer to install it.</string>
+    <string name="update_available">Update available</string>
+    <string name="update_offer">Your settings and accounts are kept. Android will ask you to confirm the installation.</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_ready">Downloaded. If Android asks, allow this app to install updates, come back here and choose Install.</string>
+    <string name="update_failed">The update could not be downloaded or installed. Check the connection and try again.</string>
+    <string name="update_install">Install</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
 </resources>

@@ -85,6 +85,8 @@ jobs:
         env:
           GH_TOKEN: ''
           UNSIGNED_RELEASE: 'true'
+          # Lets the app recognize its own release when it checks for updates
+          RELEASE_TAG: ${{ steps.versions.outputs.tag }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
