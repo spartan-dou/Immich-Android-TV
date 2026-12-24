@@ -12,13 +12,12 @@ import nl.giejay.android.tv.immich.shared.guidedstep.GuidedStepUtil.addAction
 import nl.giejay.android.tv.immich.shared.guidedstep.GuidedStepUtil.addCheckedAction
 import timber.log.Timber
 
-
+private const val ACTION_SIGN_IN = 0L
+private const val ACTION_CONTINUE = 3L
+private const val ACTION_LOCAL_PHONE_SIGN_IN = 4L
 
 class AuthFragmentStep1 : GuidedStepSupportFragment() {
-    private val ACTION_SIGN_IN = 0L
-    private val ACTION_CONTINUE = 3L
-    private val ACTION_LOCAL_PHONE_SIGN_IN = 4L
-    private var SELECTED_OPTION: Long = ACTION_SIGN_IN
+    private var selectedOption: Long = ACTION_SIGN_IN
 
     override fun onCreateGuidance(savedInstanceState: Bundle?): GuidanceStylist.Guidance {
         val icon: Drawable =
@@ -60,20 +59,20 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
 
     override fun onGuidedActionClicked(action: GuidedAction) {
         super.onGuidedActionClicked(action)
-        Timber.i("Clicked ${action.title} on step 1 of authentication, option: ${SELECTED_OPTION}")
+        Timber.i("Clicked ${action.title} on step 1 of authentication, option: ${selectedOption}")
         if (action.id == ACTION_CONTINUE) {
             val navController = findNavController()
-            if (SELECTED_OPTION == ACTION_SIGN_IN) {
+            if (selectedOption == ACTION_SIGN_IN) {
                 if (navController.currentDestination?.id == R.id.authFragment) {
                     Timber.i("Navigating to step 2")
                     //https://stackoverflow.com/questions/51060762/illegalargumentexception-navigation-destination-xxx-is-unknown-to-this-navcontr
                     navController.navigate(AuthFragmentStep1Directions.actionAuthToAuth2())
                 }
-            } else if (SELECTED_OPTION == ACTION_LOCAL_PHONE_SIGN_IN) {
+            } else if (selectedOption == ACTION_LOCAL_PHONE_SIGN_IN) {
                 findNavController().navigate(AuthFragmentStep1Directions.actionAuthToAuthByLocalPhone())
             }
         } else {
-            SELECTED_OPTION = action.id
+            selectedOption = action.id
         }
     }
 }

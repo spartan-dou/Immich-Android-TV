@@ -46,7 +46,9 @@ class ImmichAlbumRepository @Inject constructor(
             albumIds = listOf(albumId),
             isFavorite = favoritesOnly,
         ).map { response ->
-            val filtered = response.assets.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType, albumName)
+            val filtered = response.assets
+                .withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS))
+                .filterVisible(contentType, albumName)
             AlbumAssetPage(assets = filtered, hasMore = response.assets.size >= pageCount)
         }
     }
@@ -64,7 +66,9 @@ class ImmichAlbumRepository @Inject constructor(
             contentType = contentType,
             albumIds = listOf(albumId),
         ).map { response ->
-            response.assets.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType, albumName)
+            response.assets
+                .withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS))
+                .filterVisible(contentType, albumName)
         }
     }
 
@@ -80,7 +84,9 @@ class ImmichAlbumRepository @Inject constructor(
             pageCount = MAX_SEARCH_PAGE_SIZE,
             isFavorite = favoritesOnly,
         ).map { response ->
-            response.assets.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType, albumName)
+            response.assets
+                .withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS))
+                .filterVisible(contentType, albumName)
         }
     }
 
@@ -101,7 +107,7 @@ class ImmichAlbumRepository @Inject constructor(
     }
 }
 
-private fun List<Asset>.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType: ContentType, albumName: String): List<Asset> =
+private fun List<Asset>.filterVisible(contentType: ContentType, albumName: String): List<Asset> =
     filter { contentType == ContentType.ALL || it.type.equals(contentType.name, ignoreCase = true) }
         .filter { asset -> asset.tags?.none { it.name == EXCLUDED_TAG_NAME } ?: true }
         .map { it.copy(albumName = albumName) }

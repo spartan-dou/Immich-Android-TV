@@ -23,9 +23,8 @@ include:
 
 | Features                                                                       | Status       |
 |:-------------------------------------------------------------------------------|--------------|
-| Sign in by phone (https://github.com/giejay/Immich-Android-TV-Authentication)  | Done         |
+| Sign in by phone on the local network (SSO or password)                        | Done         |
 | Sign in by entering API key                                                    | Done         |
-| Demo environment                                                               | Done         |
 | Album fetching + Lazy loading                                                  | Done         |
 | Showing the photos inside an album                                             | Done         |
 | Showing people, random, recent or seasonal photos                              | Done         |
@@ -57,13 +56,16 @@ When setting up your API key in Immich, make sure to grant the following permiss
 - `archive.read` - Read archived items
 - `asset.download` - Download assets for viewing
 - `asset.read` - Read asset metadata
+- `asset.update` - Mark photos as favorite from the viewer
 - `asset.view` - View assets (photos/videos)
 - `face.read` - Read face detection data
 - `folder.read` - Read folder information
 - `library.read` - Read library information
+- `map.read` - Search photos by place
 - `memory.read` - Read memory/moment data
 - `partner.read` - Read partner sharing data
 - `person.read` - Read person/people data
+- `person.statistics` - Show how many photos a person has
 - `session.read` - Read session information
 - `tag.asset` - Read asset tag associations
 - `tag.read` - Read tag information

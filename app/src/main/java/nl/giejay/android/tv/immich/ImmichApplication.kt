@@ -74,7 +74,8 @@ class ImmichApplication : Application() {
             if (priority == Log.VERBOSE || (priority == Log.DEBUG && !PreferenceManager.get(DEBUG_MODE))) {
                 return
             }
-            Log.println(priority, tag ?: "ImmichTV", if (t != null) "$message\n${Log.getStackTraceString(t)}" else message)
+            val text = if (t != null) "$message\n${Log.getStackTraceString(t)}" else message
+            Log.println(priority, tag ?: "ImmichTV", text)
         }
     }
 }

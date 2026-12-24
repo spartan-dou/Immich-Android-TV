@@ -157,8 +157,8 @@ private fun SlideshowControls(
         }
         if (hdThumbnails != null) {
             TvToggleRow(
-                title = stringResource(R.string.settings_hd_thumbnails),
-                summary = stringResource(R.string.settings_hd_thumbnails_desc),
+                title = stringResource(hdThumbnails.titleRes),
+                summary = stringResource(hdThumbnails.summaryRes),
                 checked = hdThumbnails.checked,
                 onToggle = { callbacks.onToggle(hdThumbnails.key) },
             )
@@ -169,15 +169,20 @@ private fun SlideshowControls(
                 onClick = { callbacks.onRunAction(overlay.key) },
             )
         }
-        listOf(SHOW_DATES, SHOW_LOCATION).mapNotNull { rows.toggleFor(it.key()) }.forEach { toggle ->
-            TvToggleRow(
-                title = stringResource(toggle.titleRes),
-                summary = stringResource(toggle.summaryRes),
-                checked = toggle.checked,
-                onToggle = { callbacks.onToggle(toggle.key) },
-            )
-        }
+        OverlayMasterSwitches(rows, callbacks)
         FineTuningLinks(links, linkRequesters = linkRequesters, onOpenLink = callbacks.onOpenLink)
+    }
+}
+
+@Composable
+private fun OverlayMasterSwitches(rows: List<PrefRow>, callbacks: PrefRowCallbacks) {
+    listOf(SHOW_DATES, SHOW_LOCATION).mapNotNull { rows.toggleFor(it.key()) }.forEach { toggle ->
+        TvToggleRow(
+            title = stringResource(toggle.titleRes),
+            summary = stringResource(toggle.summaryRes),
+            checked = toggle.checked,
+            onToggle = { callbacks.onToggle(toggle.key) },
+        )
     }
 }
 

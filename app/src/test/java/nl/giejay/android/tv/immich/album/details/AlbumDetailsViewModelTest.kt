@@ -150,7 +150,29 @@ class AlbumDetailsViewModelTest {
 
         viewModel.onAction(AlbumDetailsAction.CycleSort)
         val savedSort = prefs.get(PHOTOS_SORTING_FOR_SPECIFIC_ALBUM("alb-1", "Hiking 2023"))
-        assertThat(savedSort).isEqualTo(PhotosOrder.RANDOM)
+        assertThat(savedSort).isEqualTo(PhotosOrder.FILENAME_A_Z)
+    }
+
+    @Test
+    fun fileNameOrderLoadsTheWholeAlbumSortedInOneGroup() = runTest {
+        val repo = FakeAlbumRepository(
+            album = sampleAlbum(),
+            pages = emptyMap(),
+            randomAssets = listOf(
+                Asset(id = "1", type = "IMAGE", originalFileName = "b.jpg", fileCreatedAt = Date(1_000_000)),
+                Asset(id = "2", type = "IMAGE", originalFileName = "A.jpg", fileCreatedAt = Date(900_000_000)),
+            ),
+        )
+        val prefs = FakeAppPreferences(mapOf(HOST_NAME.key() to "https://photos.example.com"))
+        prefs.save(PHOTOS_SORTING_FOR_SPECIFIC_ALBUM("alb-1", "Hiking 2023"), PhotosOrder.FILENAME_A_Z)
+        val viewModel = AlbumDetailsViewModel(repo, prefs)
+        viewModel.initialize("alb-1", "Hiking 2023")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+
+        val state = viewModel.uiState.value
+        assertThat(state.dayGroups.single().items.map { it.id }).containsExactly("2", "1").inOrder()
+        assertThat(state.hasMore).isFalse()
+        assertThat(repo.loadedOrders).isEmpty()
     }
 
     @Test

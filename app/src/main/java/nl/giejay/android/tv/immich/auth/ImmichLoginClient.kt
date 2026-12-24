@@ -6,14 +6,17 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
 import java.io.IOException
-import java.security.MessageDigest
-import java.security.SecureRandom
+import java.net.HttpURLConnection
 import java.util.concurrent.TimeUnit
 
-class LoginException(message: String) : Exception(message)
+private const val TIMEOUT_SECONDS = 15L
+private val REJECTED_CREDENTIALS = setOf(HttpURLConnection.HTTP_BAD_REQUEST, HttpURLConnection.HTTP_UNAUTHORIZED)
+
+class LoginException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** API key created for the TV, with the account it belongs to (from Immich's login response). */
 data class SignedInAccount(val apiKey: String, val name: String, val email: String)
@@ -24,15 +27,15 @@ data class SignedInAccount(val apiKey: String, val name: String, val email: Stri
  */
 class ImmichLoginClient(
     private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .build()
 ) {
 
     fun createApiKey(hostName: String, email: String, password: String, keyName: String): SignedInAccount {
         val body = JSONObject().put("email", email).put("password", password)
         val login = execute(post("$hostName/api/auth/login", body)).use { response ->
-            if (response.code == 401 || response.code == 400) {
+            if (response.code in REJECTED_CREDENTIALS) {
                 throw LoginException(errorMessage(response) ?: "Invalid email or password")
             }
             ensureSuccess(response)
@@ -56,7 +59,13 @@ class ImmichLoginClient(
     }
 
     /** Finishes an SSO sign-in from the URL the identity provider redirected the phone to. */
-    fun createApiKeyWithOAuth(hostName: String, callbackUrl: String, state: String, codeVerifier: String, keyName: String): SignedInAccount {
+    fun createApiKeyWithOAuth(
+        hostName: String,
+        callbackUrl: String,
+        state: String,
+        codeVerifier: String,
+        keyName: String,
+    ): SignedInAccount {
         val body = JSONObject()
             .put("url", callbackUrl)
             .put("state", state)
@@ -92,7 +101,7 @@ class ImmichLoginClient(
     private fun createKey(hostName: String, accessToken: String, keyName: String, permissions: List<String>): String {
         val body = JSONObject().put("name", keyName).put("permissions", JSONArray(permissions))
         execute(post("$hostName/api/api-keys", body, accessToken)).use { response ->
-            if (response.code == 400 && permissions != listOf("all")) {
+            if (response.code == HttpURLConnection.HTTP_BAD_REQUEST && permissions != listOf("all")) {
                 throw UnknownPermissionException(errorMessage(response))
             }
             ensureSuccess(response)
@@ -105,7 +114,7 @@ class ImmichLoginClient(
     private fun logout(hostName: String, accessToken: String) {
         try {
             execute(post("$hostName/api/auth/logout", JSONObject(), accessToken)).close()
-        } catch (e: Exception) {
+        } catch (e: LoginException) {
             Timber.w(e, "Could not log out the temporary session")
         }
     }
@@ -120,7 +129,7 @@ class ImmichLoginClient(
     private fun execute(request: Request): Response = try {
         client.newCall(request).execute()
     } catch (e: IOException) {
-        throw LoginException("Could not reach the Immich server: ${e.message}")
+        throw LoginException("Could not reach the Immich server: ${e.message}", e)
     }
 
     private fun ensureSuccess(response: Response) {
@@ -131,7 +140,8 @@ class ImmichLoginClient(
 
     private fun errorMessage(response: Response): String? = try {
         JSONObject(response.body?.string().orEmpty()).optString("message").ifEmpty { null }
-    } catch (e: Exception) {
+    } catch (e: JSONException) {
+        Timber.d(e, "Error response without a JSON message")
         null
     }
 
@@ -140,38 +150,13 @@ class ImmichLoginClient(
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
-        // PKCE (RFC 7636): random verifier, S256 challenge sent to the identity provider
-        fun newCodeVerifier(): String = randomUrlSafe(32)
-
-        fun codeChallenge(verifier: String): String =
-            base64Url(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
-
-        fun newState(): String = randomUrlSafe(16)
-
-        private fun randomUrlSafe(bytes: Int): String =
-            base64Url(ByteArray(bytes).also { SecureRandom().nextBytes(it) })
-
-        private const val BASE64_URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-
-        // Unpadded base64url, written out because java.util.Base64 needs API 26 (not desugared)
-        // and android.util.Base64 isn't available in plain JVM unit tests
-        internal fun base64Url(bytes: ByteArray): String = buildString {
-            for (i in bytes.indices step 3) {
-                val chunk = (bytes[i].toInt() and 0xff shl 16) or
-                    ((bytes.getOrNull(i + 1)?.toInt() ?: 0) and 0xff shl 8) or
-                    ((bytes.getOrNull(i + 2)?.toInt() ?: 0) and 0xff)
-                val chars = when (bytes.size - i) { 1 -> 2; 2 -> 3; else -> 4 }
-                for (j in 0 until chars) {
-                    append(BASE64_URL_ALPHABET[(chunk shr (18 - 6 * j)) and 0x3f])
-                }
-            }
-        }
-
         // Same list as "Required API Permissions" in the README
         val PERMISSIONS = listOf(
             "activity.read", "album.download", "album.read", "archive.read", "asset.download",
-            "asset.read", "asset.view", "face.read", "folder.read", "library.read", "memory.read",
-            "partner.read", "person.read", "session.read", "tag.asset", "tag.read", "timeline.read"
+            "asset.read", "asset.update", "asset.view", "face.read", "folder.read", "library.read",
+            "map.read", "memory.read",
+            "partner.read", "person.read", "person.statistics", "session.read", "tag.asset", "tag.read",
+            "timeline.read"
         )
     }
 }

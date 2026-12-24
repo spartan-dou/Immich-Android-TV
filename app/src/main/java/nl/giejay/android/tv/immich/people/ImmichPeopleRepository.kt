@@ -81,7 +81,9 @@ class ImmichPeopleRepository @Inject constructor(
             } else {
                 Either.Right(
                     PersonAssetPage(
-                        assets = searched.assets.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType),
+                        assets = searched.assets
+                            .withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS))
+                            .filterVisible(contentType),
                         hasMore = searched.hasMore,
                     ),
                 )
@@ -131,6 +133,6 @@ class ImmichPeopleRepository @Inject constructor(
 
 private data class PersonSearchResult(val assets: List<Asset>, val hasMore: Boolean)
 
-private fun List<Asset>.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType: ContentType): List<Asset> =
+private fun List<Asset>.filterVisible(contentType: ContentType): List<Asset> =
     filter { contentType == ContentType.ALL || it.type.equals(contentType.name, ignoreCase = true) }
         .filter { asset -> asset.tags?.none { it.name == EXCLUDED_TAG_NAME } ?: true }

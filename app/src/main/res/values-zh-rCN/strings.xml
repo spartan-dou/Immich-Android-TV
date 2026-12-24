@@ -511,12 +511,10 @@
     <string name="settings_live_preview_hint">按确定键切换 · ◀ 返回</string>
     <string name="settings_interval_title">播放间隔</string>
     <string name="settings_interval_desc">每张照片在屏幕上的停留时间</string>
-    <string name="settings_hd_thumbnails_desc">加载预览缩略图而非原图，加快浏览速度</string>
     <string name="settings_interval_seconds">%1$d 秒</string>
     <string name="settings_interval_minutes">%1$d 分钟</string>
     <string name="settings_interval_decrease">缩短间隔</string>
     <string name="settings_interval_increase">延长间隔</string>
-    <string name="settings_hd_thumbnails">高清缩略图</string>
     <string name="settings_photo_overlay">照片叠加信息</string>
     <string name="settings_edit_layout">编辑布局</string>
     <string name="settings_preview_date">2025年8月12日</string>
