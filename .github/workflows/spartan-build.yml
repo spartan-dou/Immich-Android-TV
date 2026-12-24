@@ -1,6 +1,6 @@
-# Rebuilds the spartan branch on top of the latest upstream version every night.
-# The rebase only happens inside the runner (nothing is pushed back), the result is
-# tested, signed and published as a GitHub release. A rebase conflict opens an issue.
+# Rebuilds the spartan branch with the latest upstream version every night.
+# The merge only happens inside the runner (nothing is pushed back), the result is
+# tested, signed and published as a GitHub release. A merge conflict opens an issue.
 name: Spartan build
 
 on:
@@ -53,17 +53,18 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Rebase spartan on upstream
+      - name: Merge upstream into spartan
         if: steps.versions.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git rebase upstream/main; then
+          # Not a rebase: that replays every commit of the fork, so conflicts already solved come back
+          if ! git merge --no-edit upstream/main; then
             conflicts=$(git diff --name-only --diff-filter=U)
-            git rebase --abort
-            title="Conflit de rebase avec upstream ${{ steps.versions.outputs.upstream_sha }}"
+            git merge --abort
+            title="Conflit de fusion avec upstream ${{ steps.versions.outputs.upstream_sha }}"
             if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
-              printf 'Le rebase de `spartan` sur `upstream/main` (%s) échoue.\n\nFichiers en conflit :\n```\n%s\n```\n\nÀ résoudre à la main : `git fetch upstream && git rebase upstream/main` sur la branche spartan.\n' \
+              printf 'La fusion de `upstream/main` (%s) dans `spartan` échoue.\n\nFichiers en conflit :\n```\n%s\n```\n\nÀ résoudre à la main : `git fetch upstream && git merge upstream/main` sur la branche spartan.\n' \
                 "${{ steps.versions.outputs.upstream_sha }}" "$conflicts" | gh issue create --title "$title" --body-file -
             fi
             exit 1
@@ -139,7 +140,7 @@ jobs:
 
       - name: Publish release
         run: |
-          printf 'Immich TV %s (upstream `%s`) avec les modifications de la branche spartan (`%s`).\n\nRebasé et compilé automatiquement.\n' \
+          printf 'Immich TV %s (upstream `%s`) avec les modifications de la branche spartan (`%s`).\n\nFusionné et compilé automatiquement.\n' \
             "$VERSION" "$UPSTREAM_SHA" "$SPARTAN_SHA" > notes.md
           gh release create "$TAG" "ImmichTV-${VERSION}-spartan.apk" \
             --target spartan --title "Immich TV ${VERSION} (spartan)" --notes-file notes.md
