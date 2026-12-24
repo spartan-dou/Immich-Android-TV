@@ -64,7 +64,10 @@ jobs:
         if: steps.versions.outputs.skip != 'true'
         with:
           distribution: temurin
-          java-version: '21'
+          # Same as the Gradle toolchains: 17 compiles the code, 25 runs the Gradle daemon
+          java-version: |
+            17
+            25
           cache: gradle
 
       - name: Test and build signed release

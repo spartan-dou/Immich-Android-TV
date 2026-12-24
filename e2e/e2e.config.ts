@@ -22,7 +22,7 @@ export default defineConfig({
     tv: {
       avd: 'Television_4K',
       inputMode: 'dpad',
-      appPackage: 'nl.giejay.android.tv.immich.debug',
+      appPackage: 'io.github.spartandou.immichtv.debug',
       appActivity: 'nl.giejay.android.tv.immich.MainActivity',
       apk: () => findNewestApk(APK_DIR, /^ImmichTV-.*\.apk$/, 'ImmichTV-debug.apk'),
       build: {
