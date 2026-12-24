@@ -54,7 +54,6 @@ class AssetRawPhotoTest {
             forceOriginalVideo = false,
             loadEditedPhoto = false,
             hostName = "https://photos.example.com",
-            apiKey = "secret",
         )
         assertEquals("https://photos.example.com/api/assets/id/thumbnail?size=fullsize&edited=false", slide.url)
     }

@@ -9,8 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: spartan-build
@@ -18,6 +17,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      skip: ${{ steps.versions.outputs.skip }}
+      tag: ${{ steps.versions.outputs.tag }}
+      upstream_sha: ${{ steps.versions.outputs.upstream_sha }}
+      spartan_sha: ${{ steps.versions.outputs.spartan_sha }}
+      version: ${{ steps.apk.outputs.version }}
     env:
       GH_TOKEN: ${{ github.token }}
       # Without it, gh picks the "upstream" remote added below and targets giejay's repository
@@ -27,6 +35,7 @@ jobs:
         with:
           ref: spartan
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Fetch upstream
         id: versions
@@ -70,27 +79,65 @@ jobs:
             25
           cache: gradle
 
-      - name: Test and build signed release
+      # Runs code just fetched from upstream, so no secret may be available here
+      - name: Test and build unsigned release
         if: steps.versions.outputs.skip != 'true'
         env:
-          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          GH_TOKEN: ''
+          UNSIGNED_RELEASE: 'true'
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE_PATH"
           chmod +x gradlew
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
-          rm -f "$RELEASE_KEYSTORE_PATH"
+          version=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/release/*.apk unsigned.apk
+        id: apk
+
+      - uses: actions/upload-artifact@v4
+        if: steps.versions.outputs.skip != 'true'
+        with:
+          name: unsigned-apk
+          path: unsigned.apk
+          retention-days: 1
+
+  # The signing key only ever exists on this runner, where no repository code is executed
+  publish:
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
+      UPSTREAM_SHA: ${{ needs.build.outputs.upstream_sha }}
+      SPARTAN_SHA: ${{ needs.build.outputs.spartan_sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-apk
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+            --out "ImmichTV-${VERSION}-spartan.apk" unsigned.apk
+          "$apksigner" verify "ImmichTV-${VERSION}-spartan.apk"
 
       - name: Publish release
-        if: steps.versions.outputs.skip != 'true'
         run: |
-          version=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)
-          apk=$(ls app/build/outputs/apk/release/*.apk)
-          cp "$apk" "ImmichTV-${version}-spartan.apk"
           printf 'Immich TV %s (upstream `%s`) avec les modifications de la branche spartan (`%s`).\n\nRebasé et compilé automatiquement.\n' \
-            "$version" "${{ steps.versions.outputs.upstream_sha }}" "${{ steps.versions.outputs.spartan_sha }}" > notes.md
-          gh release create "${{ steps.versions.outputs.tag }}" "ImmichTV-${version}-spartan.apk" \
-            --target spartan --title "Immich TV ${version} (spartan)" --notes-file notes.md
+            "$VERSION" "$UPSTREAM_SHA" "$SPARTAN_SHA" > notes.md
+          gh release create "$TAG" "ImmichTV-${VERSION}-spartan.apk" \
+            --target spartan --title "Immich TV ${VERSION} (spartan)" --notes-file notes.md

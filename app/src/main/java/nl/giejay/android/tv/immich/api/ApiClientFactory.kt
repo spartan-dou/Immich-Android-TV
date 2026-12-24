@@ -25,14 +25,13 @@ object ApiClientFactory {
     }
 
     private fun interceptor(apiKey: String): Interceptor = Interceptor { chain ->
+        val request = chain.request().newBuilder()
         try {
-            val newRequest = chain.request().newBuilder()
-                .addHeader("x-api-key", apiKey.trim())
-                .build()
-            chain.proceed(newRequest)
-        } catch (e: Exception) {
-            Timber.e(e, "Error adding API key header, invalid format")
-            chain.proceed(chain.request()) // Proceed with the original request if there's an error
+            request.header("x-api-key", apiKey.trim())
+        } catch (e: IllegalArgumentException) {
+            Timber.e(e, "The API key contains characters that can't be sent, sending the request without it")
         }
+        // Outside the try: a network failure must not be retried, least of all without the key
+        chain.proceed(request.build())
     }
 }

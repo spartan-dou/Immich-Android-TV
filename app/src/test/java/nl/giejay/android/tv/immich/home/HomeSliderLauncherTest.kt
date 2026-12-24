@@ -87,7 +87,7 @@ class HomeSliderLauncherTest {
 
         val item = sliderViewModel.configuration!!.items.single().mainItem
         assertThat(item.url)
-            .isEqualTo("https://photos.example.com/api/assets/vid-1/video/playback?apiKey=secret-api-key")
+            .isEqualTo("https://photos.example.com/api/assets/vid-1/video/playback")
     }
 
     @Test

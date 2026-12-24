@@ -39,7 +39,6 @@ navigation-safeargs-kotlin = "2.9.8"
 nextlib-media3ext = "1.10.1-0.13.0"
 okhttp = "4.12.0"
 org-eclipse-jgit = "7.7.0.202606012155-r"
-play-services-auth = "21.6.0"
 retrofit2 = "3.0.0"
 robolectric = "4.16.1"
 roborazzi = "1.79.0"
@@ -110,7 +109,6 @@ mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", versio
 nextlib-media3ext = { module = "io.github.anilbeesetti:nextlib-media3ext", version.ref = "nextlib-media3ext" }
 okhttp3-integration = { group = "com.github.bumptech.glide", name = "okhttp3-integration", version.ref = "glide" }
 org-eclipse-jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "org-eclipse-jgit" }
-play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "play-services-auth" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit2" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }

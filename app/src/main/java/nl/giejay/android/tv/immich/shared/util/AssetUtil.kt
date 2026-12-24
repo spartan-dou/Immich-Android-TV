@@ -27,13 +27,12 @@ fun List<Asset>.toSliderItems(
     forceOriginalVideo: Boolean = PreferenceManager.get(SLIDER_FORCE_ORIGINAL_VIDEO),
     loadEditedPhoto: Boolean = PreferenceManager.get(SLIDER_LOAD_EDITED_PHOTO),
     hostName: String = PreferenceManager.hostName,
-    apiKey: String? = null,
 ): List<SliderItemViewHolder> {
     if (!mergePortrait) {
-        return this.map { SliderItemViewHolder(it.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey)) }
+        return this.map { SliderItemViewHolder(it.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName)) }
     }
     if (!keepOrder) {
-        return mergeUnorderedPortraits(forceOriginalVideo, loadEditedPhoto, hostName, apiKey)
+        return mergeUnorderedPortraits(forceOriginalVideo, loadEditedPhoto, hostName)
     }
 
     val queue = this.toMutableList()
@@ -46,13 +45,13 @@ fun List<Asset>.toSliderItems(
         if (first.isPortraitImage() && second?.isPortraitImage() == true) {
             items.add(
                 SliderItemViewHolder(
-                    first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey),
-                    second.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey),
+                    first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName),
+                    second.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName),
                 ),
             )
             queue.remove(second)
         } else {
-            items.add(SliderItemViewHolder(first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey)))
+            items.add(SliderItemViewHolder(first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName)))
         }
     }
     return items
@@ -62,7 +61,6 @@ private fun List<Asset>.mergeUnorderedPortraits(
     forceOriginalVideo: Boolean,
     loadEditedPhoto: Boolean,
     hostName: String,
-    apiKey: String? = null,
 ): List<SliderItemViewHolder> {
     val queue = this.toMutableList()
     val slides = mutableListOf<SliderItemViewHolder>()
@@ -73,8 +71,8 @@ private fun List<Asset>.mergeUnorderedPortraits(
         if (second != null) queue.remove(second)
         slides.add(
             SliderItemViewHolder(
-                first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey),
-                second?.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName, apiKey),
+                first.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName),
+                second?.toSliderItem(forceOriginalVideo, loadEditedPhoto, hostName),
             ),
         )
     }
@@ -103,7 +101,6 @@ fun Asset.toSliderItem(
     forceOriginalVideo: Boolean = PreferenceManager.get(SLIDER_FORCE_ORIGINAL_VIDEO),
     loadEditedPhoto: Boolean = PreferenceManager.get(SLIDER_LOAD_EDITED_PHOTO),
     hostName: String = PreferenceManager.hostName,
-    apiKey: String? = null,
 ): SliderItem {
     val itemType = SliderItemType.valueOf(this.type.uppercase())
     return SliderItem(
@@ -114,7 +111,7 @@ fun Asset.toSliderItem(
             // decoding HEIC or RAW files on the TV
             ApiUtil.getThumbnailUrl(hostName, this.id, "fullsize", loadEditedPhoto)
         } else {
-            ApiUtil.getFileUrl(hostName, this.id, this.type, forceOriginalVideo, loadEditedPhoto, apiKey)
+            ApiUtil.getFileUrl(hostName, this.id, this.type, forceOriginalVideo, loadEditedPhoto)
         },
         itemType,
         this.exifInfo?.orientation ?: if (itemType == SliderItemType.IMAGE) 1 else 6,

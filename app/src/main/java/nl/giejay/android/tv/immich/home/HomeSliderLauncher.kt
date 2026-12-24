@@ -1,7 +1,6 @@
 package nl.giejay.android.tv.immich.home
 
 import nl.giejay.android.tv.immich.api.model.Asset
-import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_FORCE_ORIGINAL_VIDEO
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_LOAD_EDITED_PHOTO
@@ -27,7 +26,6 @@ private data class SliderMappingOptions(
     val forceOriginalVideo: Boolean,
     val loadEditedPhoto: Boolean,
     val hostName: String,
-    val apiKey: String,
 )
 
 /**
@@ -55,7 +53,6 @@ class HomeSliderLauncher(
             forceOriginalVideo = appPreferences.get(SLIDER_FORCE_ORIGINAL_VIDEO),
             loadEditedPhoto = appPreferences.get(SLIDER_LOAD_EDITED_PHOTO),
             hostName = appPreferences.hostName,
-            apiKey = appPreferences.get(API_KEY),
         )
 
         // Find the index of the requested start asset within the full list.
@@ -83,7 +80,6 @@ class HomeSliderLauncher(
             forceOriginalVideo = options.forceOriginalVideo,
             loadEditedPhoto = options.loadEditedPhoto,
             hostName = options.hostName,
-            apiKey = options.apiKey,
         )
 
         // Calculate the starting position within the mapped initial slice.
@@ -139,7 +135,6 @@ class HomeSliderLauncher(
                     forceOriginalVideo = options.forceOriginalVideo,
                     loadEditedPhoto = options.loadEditedPhoto,
                     hostName = options.hostName,
-                    apiKey = options.apiKey,
                 )
                 val canMore = currentOffset < assets.size || (loadMoreAssets != null)
                 LoadMoreResult(chunkItems, canMore)
@@ -152,7 +147,6 @@ class HomeSliderLauncher(
                     forceOriginalVideo = options.forceOriginalVideo,
                     loadEditedPhoto = options.loadEditedPhoto,
                     hostName = options.hostName,
-                    apiKey = options.apiKey,
                 )
                 LoadMoreResult(chunkItems, hasMore)
             } else {

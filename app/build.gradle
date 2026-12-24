@@ -41,7 +41,8 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            // The nightly build signs in a separate job, away from the code it compiles
+            signingConfig System.getenv("UNSIGNED_RELEASE") ? null : signingConfigs.release
         }
     }
 
@@ -140,9 +141,6 @@ dependencies {
     implementation libs.glide
     implementation libs.okhttp3.integration
     implementation libs.jxl.coder
-
-    // Google Play Services for identity
-    implementation libs.play.services.auth
 
     // Retrofit for HTTP requests
     implementation libs.retrofit

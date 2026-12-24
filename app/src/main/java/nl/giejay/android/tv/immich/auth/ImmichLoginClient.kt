@@ -1,5 +1,6 @@
 package nl.giejay.android.tv.immich.auth
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -52,9 +53,10 @@ class ImmichLoginClient(
             .put("codeChallenge", codeChallenge)
         execute(post("$hostName/api/oauth/authorize", body)).use { response ->
             ensureSuccess(response)
-            return JSONObject(response.body?.string().orEmpty()).optString("url").ifEmpty {
-                throw LoginException("No SSO URL returned by the server")
-            }
+            return JSONObject(response.body?.string().orEmpty()).optString("url")
+                // Parsed, so the server can't inject anything else into the redirect sent to the phone
+                .toHttpUrlOrNull()?.toString()
+                ?: throw LoginException("No SSO URL returned by the server")
         }
     }
 
@@ -83,13 +85,7 @@ class ImmichLoginClient(
             throw LoginException("No access token returned by the server")
         }
         try {
-            val apiKey = try {
-                createKey(hostName, accessToken, keyName, PERMISSIONS)
-            } catch (e: UnknownPermissionException) {
-                // Older servers don't know every permission listed below
-                Timber.w(e, "Server rejected the permission list, falling back to 'all'")
-                createKey(hostName, accessToken, keyName, listOf("all"))
-            }
+            val apiKey = createKey(hostName, accessToken, keyName)
             val email = login.optString("userEmail")
             return SignedInAccount(apiKey, login.optString("name").ifEmpty { email }, email)
         } finally {
@@ -98,12 +94,9 @@ class ImmichLoginClient(
         }
     }
 
-    private fun createKey(hostName: String, accessToken: String, keyName: String, permissions: List<String>): String {
-        val body = JSONObject().put("name", keyName).put("permissions", JSONArray(permissions))
+    private fun createKey(hostName: String, accessToken: String, keyName: String): String {
+        val body = JSONObject().put("name", keyName).put("permissions", JSONArray(PERMISSIONS))
         execute(post("$hostName/api/api-keys", body, accessToken)).use { response ->
-            if (response.code == HttpURLConnection.HTTP_BAD_REQUEST && permissions != listOf("all")) {
-                throw UnknownPermissionException(errorMessage(response))
-            }
             ensureSuccess(response)
             return JSONObject(response.body?.string().orEmpty()).optString("secret").ifEmpty {
                 throw LoginException("No API key returned by the server")
@@ -145,12 +138,11 @@ class ImmichLoginClient(
         null
     }
 
-    private class UnknownPermissionException(message: String?) : Exception(message)
-
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
-        // Same list as "Required API Permissions" in the README
+        // Same list as "Required API Permissions" in the README. All exist since Immich 3.0, the oldest
+        // supported server, so there is no fallback to a key with full access
         val PERMISSIONS = listOf(
             "activity.read", "album.download", "album.read", "archive.read", "asset.download",
             "asset.read", "asset.update", "asset.view", "face.read", "folder.read", "library.read",

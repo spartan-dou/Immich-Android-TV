@@ -44,25 +44,20 @@ object ApiUtil {
         return PreferenceManager.hostName
     }
 
+    // No API key in these URLs: they end up in server and proxy logs. Every player sends it as a header.
     fun getFileUrl(
         hostName: String,
         assetId: String?,
         type: String,
         forceOriginal: Boolean = false,
         loadEdited: Boolean = false,
-        apiKey: String? = null,
     ): String? {
         if (hostName.isBlank() || assetId.isNullOrBlank()) return null
-        val host = hostName.lowercase()
-        val resolvedApiKey = apiKey ?: if ((forceOriginal || type == "VIDEO") && PreferenceManager.isInitialized()) {
-            PreferenceManager.get(API_KEY)
-        } else {
-            ""
-        }
+        val asset = "${hostName.lowercase()}/api/assets/$assetId"
         return when {
-            forceOriginal -> "$host/api/assets/$assetId/original?apiKey=$resolvedApiKey"
-            type == "VIDEO" -> "$host/api/assets/$assetId/video/playback?apiKey=$resolvedApiKey"
-            else -> "$host/api/assets/$assetId/original?edited=$loadEdited"
+            forceOriginal -> "$asset/original"
+            type == "VIDEO" -> "$asset/video/playback"
+            else -> "$asset/original?edited=$loadEdited"
         }
     }
 
