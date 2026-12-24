@@ -93,7 +93,8 @@ class PersonAssetsViewModel @Inject constructor(
         val params = paramsFlow.value ?: return
         when (action) {
             PersonAssetsAction.CycleSort -> updateQuery(params) { settings ->
-                val entries = PhotosOrder.entries
+                // A person's photos are paged by the server, which has no name or favorites order
+                val entries = PhotosOrder.entries.filter { it.isDateOrder || it == PhotosOrder.RANDOM }
                 val next = entries[(entries.indexOf(settings.sortOrder) + 1) % entries.size]
                 settings.copy(sortOrder = next)
             }

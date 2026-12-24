@@ -7,6 +7,7 @@ import nl.giejay.android.tv.immich.shared.prefs.ALL_ASSETS_SORTING
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.ContentType
 import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_ASSETS_IN_ALBUM
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
 import nl.giejay.android.tv.immich.shared.prefs.FILTER_CONTENT_TYPE
 import nl.giejay.android.tv.immich.shared.prefs.PhotosOrder
 import nl.giejay.android.tv.immich.shared.prefs.RECENT_ASSETS_MONTHS_BACK
@@ -31,6 +32,7 @@ internal data class FeedPrefs(
     val yearsBack: Int,
     val periodDays: Int,
     val excludedAlbumIds: Set<String>,
+    val excludeRawPhotos: Boolean,
 )
 
 /**
@@ -46,7 +48,9 @@ internal fun AppPreferences.observeFeedPrefs(source: AssetFeedSource): Flow<Feed
         observe(SIMILAR_ASSETS_YEARS_BACK),
         observe(SIMILAR_ASSETS_PERIOD_DAYS),
         observe(EXCLUDE_ASSETS_IN_ALBUM),
-    ) { months, years, period, excluded -> FeedLimits(months, years, period, excluded) },
+        observe(EXCLUDE_RAW_PHOTOS),
+        ::FeedLimits,
+    ),
 ) { sortOrder, contentType, favoritesOnly, limits ->
     FeedPrefs(
         sortOrder = if (source.supportsSort) sortOrder else PhotosOrder.NEWEST_OLDEST,
@@ -55,8 +59,9 @@ internal fun AppPreferences.observeFeedPrefs(source: AssetFeedSource): Flow<Feed
         monthsBack = if (source == AssetFeedSource.RECENT) limits.monthsBack else UNUSED_WINDOW,
         yearsBack = if (source == AssetFeedSource.SEASONAL) limits.yearsBack else UNUSED_WINDOW,
         periodDays = if (source == AssetFeedSource.SEASONAL) limits.periodDays else UNUSED_WINDOW,
-        // Not part of the query (the repository reads it), but a new exclusion set must reload.
+        // Not part of the query (the repository reads them), but a new exclusion must reload.
         excludedAlbumIds = limits.excludedAlbumIds,
+        excludeRawPhotos = limits.excludeRawPhotos,
     )
 }
 
@@ -65,4 +70,5 @@ private data class FeedLimits(
     val yearsBack: Int,
     val periodDays: Int,
     val excludedAlbumIds: Set<String>,
+    val excludeRawPhotos: Boolean,
 )

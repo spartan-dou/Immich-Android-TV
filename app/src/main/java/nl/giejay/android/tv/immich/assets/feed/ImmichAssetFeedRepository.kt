@@ -13,6 +13,8 @@ import nl.giejay.android.tv.immich.shared.prefs.PhotosOrder
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.withoutRawPhotos
 
 private const val EXCLUDED_TAG_NAME = "exclude_immich_tv"
 
@@ -43,8 +45,10 @@ class ImmichAssetFeedRepository @Inject constructor(
 
     private fun page(excluded: Set<String>, query: AssetFeedQuery, raw: AssetResponse): AssetFeedPage =
         AssetFeedPage(
-            // Both filters run client-side, so "more" must be decided on the raw page size.
-            assets = raw.assets.filterNot { it.id in excluded }.filterNotExcludedByTag(),
+            // These filters run client-side, so "more" must be decided on the raw page size.
+            assets = raw.assets.filterNot { it.id in excluded }
+                .filterNotExcludedByTag()
+                .withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)),
             hasMore = if (query.source.isRandomBacked) {
                 raw.assets.size >= query.pageCount
             } else {

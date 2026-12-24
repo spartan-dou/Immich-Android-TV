@@ -24,6 +24,7 @@ import nl.giejay.android.tv.immich.shared.prefs.SLIDER_LOAD_EDITED_PHOTO
 import nl.giejay.android.tv.immich.shared.prefs.StringSetPref
 import nl.giejay.android.tv.immich.ui.theme.MediaCardModel
 import javax.inject.Inject
+import nl.giejay.android.tv.immich.shared.prefs.SHOW_DATES
 
 private const val STOP_TIMEOUT_MS = 5000L
 private const val THUMBNAIL_FORMAT = "thumbnail"
@@ -52,6 +53,9 @@ private data class AlbumsLoadState(
     val errorMessage: String? = null,
 )
 
+/** Prefs that change how an album card looks, not which albums are listed. */
+private data class CardPrefs(val loadEdited: Boolean, val showDates: Boolean)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AlbumsViewModel @Inject constructor(
@@ -71,11 +75,11 @@ class AlbumsViewModel @Inject constructor(
     val uiState: StateFlow<AlbumsUiState> = combine(
         loadState,
         preferences.observe(ALBUMS_SORTING),
-        preferences.observe(SLIDER_LOAD_EDITED_PHOTO),
+        combine(preferences.observe(SLIDER_LOAD_EDITED_PHOTO), preferences.observe(SHOW_DATES), ::CardPrefs),
         pickerConfigFlow,
         selectedIdsFlow,
-    ) { state, sortOrder, loadEdited, pickerConfig, selectedIds ->
-        buildUiState(state, sortOrder, loadEdited, pickerConfig, selectedIds, preferences.hostName)
+    ) { state, sortOrder, cardPrefs, pickerConfig, selectedIds ->
+        buildUiState(state, sortOrder, cardPrefs, pickerConfig, selectedIds, preferences.hostName)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -160,7 +164,7 @@ private fun SelectionType.toPref(): StringSetPref = when (this) {
 private fun buildUiState(
     state: AlbumsLoadState,
     sortOrder: AlbumsOrder,
-    loadEdited: Boolean,
+    cardPrefs: CardPrefs,
     pickerConfig: PickerConfig?,
     selectedIds: Set<String>,
     hostName: String,
@@ -199,15 +203,15 @@ private fun buildUiState(
                     hostName = hostName,
                     assetId = album.albumThumbnailAssetId,
                     format = THUMBNAIL_FORMAT,
-                    loadEdited = loadEdited,
+                    loadEdited = cardPrefs.loadEdited,
                 ),
                 selected = selectionType != null && album.id in selectedIds,
             ),
             assetCount = album.assetCount,
             shared = album.shared,
             ownerName = album.owner?.name?.takeIf { it.isNotBlank() },
-            updatedAt = album.updatedAt.toInstant(),
-            startDate = album.startDate?.toInstant(),
+            updatedAt = album.updatedAt.toInstant().takeIf { cardPrefs.showDates },
+            startDate = album.startDate?.toInstant()?.takeIf { cardPrefs.showDates },
         )
     }
     return AlbumsUiState(

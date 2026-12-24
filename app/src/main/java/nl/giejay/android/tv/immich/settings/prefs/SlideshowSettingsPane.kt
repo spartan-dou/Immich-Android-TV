@@ -40,6 +40,8 @@ import nl.giejay.android.tv.immich.ui.components.tvSelectable
 import nl.giejay.android.tv.immich.ui.theme.ImmichTheme
 import kotlin.math.max
 import kotlin.math.min
+import nl.giejay.android.tv.immich.shared.prefs.SHOW_DATES
+import nl.giejay.android.tv.immich.shared.prefs.SHOW_LOCATION
 
 private const val SETTING_ROW_HEIGHT_DP = 38
 private const val EDIT_CHEVRON_DP = 14
@@ -165,6 +167,14 @@ private fun SlideshowControls(
             OverlayLinkRow(
                 row = overlay,
                 onClick = { callbacks.onRunAction(overlay.key) },
+            )
+        }
+        listOf(SHOW_DATES, SHOW_LOCATION).mapNotNull { rows.toggleFor(it.key()) }.forEach { toggle ->
+            TvToggleRow(
+                title = stringResource(toggle.titleRes),
+                summary = stringResource(toggle.summaryRes),
+                checked = toggle.checked,
+                onToggle = { callbacks.onToggle(toggle.key) },
             )
         }
         FineTuningLinks(links, linkRequesters = linkRequesters, onOpenLink = callbacks.onOpenLink)

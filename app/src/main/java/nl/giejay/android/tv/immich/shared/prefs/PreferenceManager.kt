@@ -13,6 +13,7 @@ import nl.giejay.mediaslider.plugin.SliderControllerPlugin
 import nl.giejay.mediaslider.plugin.SliderKeyEventPlugin
 import nl.giejay.mediaslider.plugin.SliderViewPlugin
 import kotlin.reflect.KClass
+import nl.giejay.mediaslider.model.MetaDataType
 
 enum class MetaDataScreen {
     SCREENSAVER,
@@ -110,7 +111,16 @@ object PreferenceManager {
     fun getString(key: String, default: String): String =
         sharedPreference.getString(key, default)!!
 
-    fun resolveOverlayLayout(screen: MetaDataScreen): OverlayLayout =
+    fun resolveOverlayLayout(screen: MetaDataScreen): OverlayLayout {
+        // SHOW_DATES / SHOW_LOCATION are master switches over every per-screen overlay
+        val hidden = buildList {
+            if (!get(SHOW_DATES)) addAll(listOf(MetaDataType.DATE, MetaDataType.TIME, MetaDataType.CURRENT_DATE))
+            if (!get(SHOW_LOCATION)) addAll(listOf(MetaDataType.CITY, MetaDataType.COUNTRY))
+        }
+        return hidden.fold(configuredOverlayLayout(screen)) { layout, field -> layout.withoutField(field) }
+    }
+
+    private fun configuredOverlayLayout(screen: MetaDataScreen): OverlayLayout =
         when (screen) {
             MetaDataScreen.VIEWER -> get(SLIDER_OVERLAY_LAYOUT)
             MetaDataScreen.SCREENSAVER -> if (get(SCREENSAVER_USES_SLIDER_OVERLAY)) {

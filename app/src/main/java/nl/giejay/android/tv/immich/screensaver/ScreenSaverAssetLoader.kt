@@ -39,6 +39,8 @@ import nl.giejay.mediaslider.util.LoadMoreResult
 import timber.log.Timber
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.withoutRawPhotos
 
 // internal so app/src/test can call it directly without instantiating ScreenSaverService
 internal fun <T> Either<String, T>.getOrElseLogged(logContext: String, default: T): T =
@@ -108,7 +110,7 @@ class ScreenSaverAssetLoader(
     fun start(): Job = scope.launch(Dispatchers.IO) {
         val excludedAssetIds = loadExcludedAssetIds()
         val excludeFilter: (List<Asset>) -> List<Asset> = { assets ->
-            filterExcludedAssets(assets, excludedAssetIds)
+            filterExcludedAssets(assets, excludedAssetIds).withoutRawPhotos(PreferenceManager.get(EXCLUDE_RAW_PHOTOS))
         }
 
         when (val screenSaverType = PreferenceManager.get(SCREENSAVER_TYPE)) {

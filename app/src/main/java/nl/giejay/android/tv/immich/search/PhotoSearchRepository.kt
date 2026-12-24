@@ -12,6 +12,9 @@ import nl.giejay.android.tv.immich.api.model.PhotoSearchRequest
 import nl.giejay.android.tv.immich.api.model.SearchAssetResponseDto
 import javax.inject.Inject
 import javax.inject.Provider
+import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.withoutRawPhotos
 
 interface PhotoSearchRepository {
     suspend fun findPhotos(request: PhotoSearchRequest): Either<String, SearchAssetResponseDto>
@@ -21,9 +24,14 @@ interface PhotoSearchRepository {
 
 class ImmichPhotoSearchRepository @Inject constructor(
     private val client: Provider<ApiClient>,
+    private val preferences: AppPreferences,
 ) : PhotoSearchRepository {
     override suspend fun findPhotos(request: PhotoSearchRequest): Either<String, SearchAssetResponseDto> =
-        client.get().searchPhotos(request).map { it.assets }
+        client.get().searchPhotos(request).map { response ->
+            response.assets.copy(
+                items = response.assets.items.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)),
+            )
+        }
 
     override suspend fun listPeople(): Either<String, List<Person>> = client.get().listPeople()
 

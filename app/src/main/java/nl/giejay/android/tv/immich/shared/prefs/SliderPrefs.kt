@@ -26,6 +26,19 @@ data object SLIDER_ANIMATION_SPEED : IntListPref(
     valuesResourceId = R.array.animation_speed_ms,
 )
 
+// Master switches: when off, the field is hidden everywhere, whatever the overlay layouts say
+data object SHOW_DATES : BooleanPref(
+    defaultValue = true,
+    titleRes = R.string.show_dates,
+    summaryRes = R.string.show_dates_desc,
+)
+
+data object SHOW_LOCATION : BooleanPref(
+    defaultValue = true,
+    titleRes = R.string.show_location,
+    summaryRes = R.string.show_location_desc,
+)
+
 data object SLIDER_SHOW_DESCRIPTION : BooleanPref(
     defaultValue = true,
     titleRes = R.string.show_description_slideshow,
@@ -74,8 +87,9 @@ data object SLIDER_METADATA_CUSTOMIZER : ActionPref(
     },
 )
 
+// Off by default: show full resolution ("fullsize") pictures on 4K TVs
 data object SLIDER_ONLY_USE_THUMBNAILS : BooleanPref(
-    defaultValue = true,
+    defaultValue = false,
     titleRes = R.string.use_hd_thumbnails,
     summaryRes = R.string.use_hd_thumbnails_text,
 )

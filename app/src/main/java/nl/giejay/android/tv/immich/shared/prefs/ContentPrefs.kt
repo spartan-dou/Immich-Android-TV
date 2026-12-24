@@ -121,13 +121,12 @@ data object ALL_ASSETS_SORTING : EnumByTitlePref<PhotosOrder>(
     titleRes = R.string.assets_outside_albums,
     summaryRes = R.string.assets_outside_albums_desc,
 ) {
-    override fun fromPrefValue(prefValue: String): PhotosOrder {
-        // RANDOM is not offered here (the "Random" tab already covers it); ignore a stale stored value.
-        return PhotosOrder.valueOfSafe(prefValue, defaultValue).takeIf { it != PhotosOrder.RANDOM } ?: defaultValue
-    }
+    // The whole library can't be loaded at once to be sorted client-side: date orders only
+    override fun fromPrefValue(prefValue: String): PhotosOrder =
+        PhotosOrder.valueOfSafe(prefValue, defaultValue).takeIf { it.isDateOrder } ?: defaultValue
 
     override fun getEnumEntries(): Array<PhotosOrder> =
-        PhotosOrder.entries.filter { it != PhotosOrder.RANDOM }.toTypedArray()
+        PhotosOrder.entries.filter { it.isDateOrder }.toTypedArray()
 }
 
 data class FILTER_FAVORITES_ONLY_FOR_SPECIFIC_ALBUM(
@@ -168,6 +167,12 @@ data object RECENT_ASSETS_MONTHS_BACK : IntListPref(
     summaryRes = R.string.recent_photos_months_back,
     titlesResourceId = R.array.recent_assets_months_back,
     valuesResourceId = R.array.recent_assets_months_back,
+)
+
+data object EXCLUDE_RAW_PHOTOS : BooleanPref(
+    defaultValue = true,
+    titleRes = R.string.exclude_raw_photos,
+    summaryRes = R.string.exclude_raw_photos_desc,
 )
 
 data object EXCLUDE_ASSETS_IN_ALBUM : StringSetPref(

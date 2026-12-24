@@ -53,6 +53,8 @@ data object ViewSlideshowPrefScreen : PrefScreen(
                 SLIDER_MERGE_PORTRAIT_PHOTOS,
                 SLIDER_ONLY_USE_THUMBNAILS,
                 SLIDER_METADATA_CUSTOMIZER,
+                SHOW_DATES,
+                SHOW_LOCATION,
                 ScreenLinkPref(
                     key = "view_slideshow_display",
                     titleRes = R.string.display,
@@ -80,6 +82,7 @@ data object ViewContentPrefScreen : PrefScreen(
                 SIMILAR_ASSETS_PERIOD_DAYS,
                 RECENT_ASSETS_MONTHS_BACK,
                 EXCLUDE_ASSETS_IN_ALBUM,
+                EXCLUDE_RAW_PHOTOS,
                 SHOW_PARTNER_PHOTOS_IN_TIMELINE,
                 ALL_ASSETS_SHOW_FAVORITES_ONLY,
             ),

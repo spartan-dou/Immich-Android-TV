@@ -23,6 +23,9 @@ import nl.giejay.android.tv.immich.shared.prefs.SIMILAR_ASSETS_YEARS_BACK
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import nl.giejay.android.tv.immich.api.model.Asset
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.withoutRawPhotos
 
 private const val RECENT_HOME_LIMIT = 20
 private const val FOLDER_PREVIEW_LIMIT = 3
@@ -135,16 +138,19 @@ class ImmichHomeRepository @Inject constructor(
         memories = memories?.getOrNull().orEmpty(),
         albums = albums?.getOrNull().orEmpty().sortedByDescending { it.updatedAt },
         people = people?.getOrNull().orEmpty(),
-        recentAssets = recent.getOrNull()?.assets.orEmpty(),
-        randomAssets = random?.getOrNull()?.assets.orEmpty(),
+        recentAssets = recent.visibleAssets(),
+        randomAssets = random.visibleAssets(),
     )
+
+    private fun Either<String, AssetResponse>?.visibleAssets(): List<Asset> =
+        this?.getOrNull()?.assets.orEmpty().withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS))
 
     private fun enrichSnapshot(
         coreSnapshot: HomeSnapshot,
         seasonal: Either<String, AssetResponse>?,
         folders: Either<String, List<String>>?,
     ): HomeSnapshot = coreSnapshot.copy(
-        seasonalAssets = seasonal?.getOrNull()?.assets.orEmpty(),
+        seasonalAssets = seasonal.visibleAssets(),
         folderPaths = folders?.getOrNull()
             ?.let(::leafFolderPaths)
             ?.take(FOLDER_PREVIEW_LIMIT)

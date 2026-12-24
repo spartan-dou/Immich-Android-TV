@@ -80,8 +80,8 @@
     <string name="screensaver">Screensaver</string>
     <string name="debug">Debug</string>
     <string name="donate">Donate</string>
-    <string name="use_hd_thumbnails">Use high resolution thumbnails</string>
-    <string name="use_hd_thumbnails_text">Use high resolution thumbnails instead of native/full images. Will dramatically speed up loading.</string>
+    <string name="use_hd_thumbnails">Use previews (1440p) instead of full resolution</string>
+    <string name="use_hd_thumbnails_text">Off: full resolution pictures (4K), served by Immich as JPEG even for HEIC/RAW. On: lighter 1440p previews, faster to load.</string>
     <string name="show_partner_photos_in_timeline">Show partner photos in timeline</string>
     <string name="show_partner_photos_in_timeline_desc">Include photos shared by your partner in the main timeline, in addition to the photos and search views.</string>
     <string name="albums_sorting_text">Set the order in which albums should appear</string>
@@ -659,4 +659,13 @@
     <string name="details_more_of_person">More of %1$s</string>
     <string name="details_loading">Loading photo details…</string>
     <string name="details_error">Could not load photo details</string>
+    <string name="exclude_raw_photos">Hide RAW photos</string>
+    <string name="exclude_raw_photos_desc">Hide RAW files (DNG, CR2, NEF, ARW…) everywhere. They usually duplicate a JPEG and are the heaviest files to load.</string>
+    <string name="order_filename_az">File name (A-Z)</string>
+    <string name="order_filename_za">File name (Z-A)</string>
+    <string name="order_favorites_first">Favorites first</string>
+    <string name="show_dates">Show dates</string>
+    <string name="show_dates_desc">Master switch: when off, no date is shown anywhere (viewer, screensaver, albums), whatever the other date settings.</string>
+    <string name="show_location">Show location</string>
+    <string name="show_location_desc">Master switch: when off, the city and country of photos are hidden everywhere (viewer, screensaver), whatever the other settings.</string>
 </resources>

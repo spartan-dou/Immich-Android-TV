@@ -40,7 +40,7 @@ internal fun buildDetailsUiState(
     val counter = AlbumItemCounter(state.assets, state.hasMore, settings.contentType, state.months)
     val dayGroups = AlbumDayGrouper.group(
         assets = state.assets,
-        groupByDay = settings.sortOrder != PhotosOrder.RANDOM,
+        groupByDay = settings.sortOrder.isDateOrder,
         thumbnailUrlFor = { asset ->
             ApiUtil.getThumbnailUrl(hostName, asset.id, THUMBNAIL_FORMAT, loadEdited)
         },

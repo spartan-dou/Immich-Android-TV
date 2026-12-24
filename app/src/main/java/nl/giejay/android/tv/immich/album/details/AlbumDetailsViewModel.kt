@@ -226,8 +226,8 @@ class AlbumDetailsViewModel @Inject constructor(
         countJob?.cancel()
         val state = loadState.value
         if (!state.hasMore) return
-        // Random order has no days, so there is no last day to complete.
-        val lastAsset = state.assets.lastOrNull().takeIf { settings.sortOrder != PhotosOrder.RANDOM }
+        // Only date orders have days, so there is no last day to complete.
+        val lastAsset = state.assets.lastOrNull().takeIf { settings.sortOrder.isDateOrder }
         countJob = viewModelScope.launch {
             val months = repository.extendAlbumMonths(
                 known = state.months,
@@ -261,6 +261,13 @@ class AlbumDetailsViewModel @Inject constructor(
             },
         ).also { randomLoader = it }
         loader.next(PAGE_SIZE).map { assets -> assets to !loader.exhausted }
+    } else if (!settings.sortOrder.isDateOrder) {
+        repository.loadAllAlbumAssets(
+            params.albumId,
+            params.albumName,
+            settings.contentType,
+            settings.favoritesOnly,
+        ).map { assets -> assets.sortedWith(settings.sortOrder.sort) to false }
     } else {
         repository.loadAlbumAssets(
             albumId = params.albumId,

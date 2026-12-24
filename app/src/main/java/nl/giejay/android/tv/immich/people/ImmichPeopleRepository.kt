@@ -15,6 +15,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_RAW_PHOTOS
+import nl.giejay.android.tv.immich.shared.util.withoutRawPhotos
 
 private const val EXCLUDED_TAG_NAME = "exclude_immich_tv"
 private const val STATISTICS_CONCURRENCY = 8
@@ -79,7 +81,7 @@ class ImmichPeopleRepository @Inject constructor(
             } else {
                 Either.Right(
                     PersonAssetPage(
-                        assets = searched.assets.filterVisible(contentType),
+                        assets = searched.assets.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType),
                         hasMore = searched.hasMore,
                     ),
                 )
@@ -129,6 +131,6 @@ class ImmichPeopleRepository @Inject constructor(
 
 private data class PersonSearchResult(val assets: List<Asset>, val hasMore: Boolean)
 
-private fun List<Asset>.filterVisible(contentType: ContentType): List<Asset> =
+private fun List<Asset>.withoutRawPhotos(preferences.get(EXCLUDE_RAW_PHOTOS)).filterVisible(contentType: ContentType): List<Asset> =
     filter { contentType == ContentType.ALL || it.type.equals(contentType.name, ignoreCase = true) }
         .filter { asset -> asset.tags?.none { it.name == EXCLUDED_TAG_NAME } ?: true }
